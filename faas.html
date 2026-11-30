@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digitally Physical — Balance Scale</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        creamPaper: '#FAF6F0',
+                        creamCard: '#F2ECE3',
+                        charcoalInk: '#262523',
+                        mutedInk: '#6B6862',
+                        terracotta: '#D97757',
+                        slateIndigo: '#6B7FD7',
+                        warmBrass: '#C59B27',
+                        hairline: '#E2DBD0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom minimalist range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #E2DBD0;
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"].slider-physical::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #D97757;
+            border: 2px solid #262523;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].slider-physical::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #D97757;
+            border: 2px solid #262523;
+            cursor: pointer;
+        }
+
+        input[type="range"].slider-digital::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #6B7FD7;
+            border: 2px solid #262523;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].slider-digital::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #6B7FD7;
+            border: 2px solid #262523;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-creamPaper text-charcoalInk flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-warmBrass/20">
+
+    <!-- Main Single-Focus Scale Container -->
+    <main class="w-full max-w-3xl flex flex-col items-center gap-5">
+        
+        <!-- Subtle Live Status Readout -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-creamCard/80 border border-hairline rounded-xl text-xs font-mono">
+            <span id="combined-readout" class="text-charcoalInk font-medium">
+                12.0 hrs on one shared fulcrum
+            </span>
+            <span id="tilt-readout" class="text-warmBrass font-semibold uppercase tracking-wider">
+                Equilibrium · 0.0°
+            </span>
+        </div>
+
+        <!-- SVG Balance Scale Stage -->
+        <div class="w-full bg-white/70 border border-hairline rounded-2xl p-3 sm:p-5 shadow-sm">
+            <svg id="balance-svg" viewBox="0 0 600 330" class="w-full h-auto block select-none" aria-label="Interactive two-sided presence balance scale">
+                <defs>
+                    <!-- Subtle dot grid for architectural gallery feel -->
+                    <pattern id="galleryDots" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <circle cx="2" cy="2" r="0.9" fill="#DED7CC" />
+                    </pattern>
+                </defs>
+
+                <!-- Background Grid -->
+                <rect x="4" y="4" width="592" height="322" rx="14" fill="url(#galleryDots)" />
+
+                <!-- Stationary Pillar & Base -->
+                <rect x="235" y="274" width="130" height="10" rx="3" fill="#262523" />
+                <rect x="262" y="266" width="76" height="8" rx="2" fill="#C59B27" stroke="#262523" stroke-width="1.5" />
+                <line x1="300" y1="108" x2="300" y2="266" stroke="#262523" stroke-width="4" stroke-linecap="round" />
+
+                <!-- Central Triangular Fulcrum & Label -->
+                <polygon points="300,242 282,274 318,274" fill="#C59B27" stroke="#262523" stroke-width="1.8" stroke-linejoin="round" />
+                <text x="300" y="302" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" letter-spacing="1.8" fill="#262523">
+                    ONE SHARED PRESENCE
+                </text>
+
+                <!-- Rotating Balance Beam (Centered at 300, 108) -->
+                <g id="beam-group" transform="rotate(0 300 108)">
+                    <!-- Main Brass Beam -->
+                    <line x1="125" y1="108" x2="475" y2="108" stroke="#C59B27" stroke-width="6" stroke-linecap="round" />
+                    <line x1="125" y1="108" x2="475" y2="108" stroke="#262523" stroke-width="1.5" stroke-linecap="round" />
+                    <!-- Center Pointer Needle -->
+                    <polygon points="300,82 295,104 305,104" fill="#C59B27" stroke="#262523" stroke-width="1.3" />
+                    <!-- End Hook Rings -->
+                    <circle cx="135" cy="108" r="4.5" fill="#FAF6F0" stroke="#262523" stroke-width="1.8" />
+                    <circle cx="465" cy="108" r="4.5" fill="#FAF6F0" stroke="#262523" stroke-width="1.8" />
+                </g>
+
+                <!-- Center Pivot Cap (Stationary) -->
+                <circle cx="300" cy="108" r="7.5" fill="#C59B27" stroke="#262523" stroke-width="2" />
+                <circle cx="300" cy="108" r="2.5" fill="#262523" />
+
+                <!-- Left Hanging Pan: Physical Presence (Stays level with gravity via JS coordinates) -->
+                <g id="left-pan-group" transform="translate(135, 108)">
+                    <!-- Suspension Wires -->
+                    <line x1="0" y1="0" x2="-46" y2="78" stroke="#6B6862" stroke-width="1.4" />
+                    <line x1="0" y1="0" x2="46" y2="78" stroke="#6B6862" stroke-width="1.4" />
+                    <!-- Stacked Physical Tokens Container -->
+                    <g id="left-tokens"></g>
+                    <!-- Pan Dish -->
+                    <path d="M -54 78 Q 0 98 54 78 Z" fill="#D97757" stroke="#262523" stroke-width="1.6" stroke-linejoin="round" />
+                    <!-- Pan Label & Live Hours -->
+                    <text x="0" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#D97757">
+                        PHYSICAL
+                    </text>
+                    <text id="pan-phys-text" x="0" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#262523">
+                        6.0h
+                    </text>
+                </g>
+
+                <!-- Right Hanging Pan: Digital Presence (Stays level with gravity via JS coordinates) -->
+                <g id="right-pan-group" transform="translate(465, 108)">
+                    <!-- Suspension Wires -->
+                    <line x1="0" y1="0" x2="-46" y2="78" stroke="#6B6862" stroke-width="1.4" />
+                    <line x1="0" y1="0" x2="46" y2="78" stroke="#6B6862" stroke-width="1.4" />
+                    <!-- Stacked Digital Tokens Container -->
+                    <g id="right-tokens"></g>
+                    <!-- Pan Dish -->
+                    <path d="M -54 78 Q 0 98 54 78 Z" fill="#6B7FD7" stroke="#262523" stroke-width="1.6" stroke-linejoin="round" />
+                    <!-- Pan Label & Live Hours -->
+                    <text x="0" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#6B7FD7">
+                        DIGITAL
+                    </text>
+                    <text id="pan-dig-text" x="0" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#262523">
+                        6.0h
+                    </text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Minimal Two-Column Controls -->
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Left Control Card: Physical Presence -->
+            <div class="bg-creamCard/70 border border-hairline rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+                        <span class="font-medium text-sm text-charcoalInk">Physical Presence</span>
+                    </div>
+                    <span id="phys-display" class="font-mono text-sm font-semibold text-terracotta">6.0 hrs</span>
+                </div>
+
+                <input
+                    id="phys-slider"
+                    type="range"
+                    min="0"
+                    max="16"
+                    step="0.5"
+                    value="6"
+                    aria-label="Physical Presence Hours"
+                    class="slider-physical"
+                />
+
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button
+                        type="button"
+                        onclick="adjustHours('physical', -0.5)"
+                        class="flex-1 py-2 px-3 rounded-xl bg-white border border-hairline font-mono text-xs font-medium text-charcoalInk hover:border-charcoalInk active:scale-95 transition"
+                    >
+                        - 0.5h
+                    </button>
+                    <button
+                        type="button"
+                        onclick="adjustHours('physical', 0.5)"
+                        class="flex-1 py-2 px-3 rounded-xl bg-terracotta text-white font-mono text-xs font-medium hover:opacity-90 active:scale-95 transition"
+                    >
+                        + 0.5h
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Control Card: Digital Presence -->
+            <div class="bg-creamCard/70 border border-hairline rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slateIndigo"></span>
+                        <span class="font-medium text-sm text-charcoalInk">Digital Presence</span>
+                    </div>
+                    <span id="dig-display" class="font-mono text-sm font-semibold text-slateIndigo">6.0 hrs</span>
+                </div>
+
+                <input
+                    id="dig-slider"
+                    type="range"
+                    min="0"
+                    max="16"
+                    step="0.5"
+                    value="6"
+                    aria-label="Digital Presence Hours"
+                    class="slider-digital"
+                />
+
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button
+                        type="button"
+                        onclick="adjustHours('digital', -0.5)"
+                        class="flex-1 py-2 px-3 rounded-xl bg-white border border-hairline font-mono text-xs font-medium text-charcoalInk hover:border-charcoalInk active:scale-95 transition"
+                    >
+                        - 0.5h
+                    </button>
+                    <button
+                        type="button"
+                        onclick="adjustHours('digital', 0.5)"
+                        class="flex-1 py-2 px-3 rounded-xl bg-slateIndigo text-white font-mono text-xs font-medium hover:opacity-90 active:scale-95 transition"
+                    >
+                        + 0.5h
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compact Quick Preset Buttons -->
+        <div class="w-full flex flex-wrap items-center justify-center gap-2">
+            <button
+                type="button"
+                onclick="setPreset(6, 6)"
+                class="px-3.5 py-2 rounded-xl bg-white border border-hairline font-mono text-xs text-charcoalInk hover:border-charcoalInk active:scale-95 transition"
+            >
+                Balanced (6h / 6h)
+            </button>
+            <button
+                type="button"
+                onclick="setPreset(2, 10)"
+                class="px-3.5 py-2 rounded-xl bg-white border border-hairline font-mono text-xs text-charcoalInk hover:border-charcoalInk active:scale-95 transition"
+            >
+                Heavy Screen Day (2h / 10h)
+            </button>
+            <button
+                type="button"
+                onclick="setPreset(9, 1.5)"
+                class="px-3.5 py-2 rounded-xl bg-white border border-hairline font-mono text-xs text-charcoalInk hover:border-charcoalInk active:scale-95 transition"
+            >
+                Offline Day (9h / 1.5h)
+            </button>
+            <button
+                type="button"
+                onclick="setPreset(0, 0)"
+                class="px-3.5 py-2 rounded-xl bg-creamCard border border-hairline font-mono text-xs text-mutedInk hover:text-charcoalInk hover:border-charcoalInk active:scale-95 transition"
+            >
+                Reset
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // Core state
+        let physicalHours = 6.0;
+        let digitalHours = 6.0;
+
+        // Spring physics parameters for smooth beam oscillation
+        let currentAngle = 0;
+        let angularVelocity = 0;
+        let targetAngle = 0;
+
+        const PIVOT_X = 300;
+        const PIVOT_Y = 108;
+        const ARM_LENGTH = 165; // Distance from pivot to each pan hook
+        const MAX_TILT_DEG = 22;
+
+        // DOM references
+        const beamGroup = document.getElementById('beam-group');
+        const leftPanGroup = document.getElementById('left-pan-group');
+        const rightPanGroup = document.getElementById('right-pan-group');
+        const leftTokensGroup = document.getElementById('left-tokens');
+        const rightTokensGroup = document.getElementById('right-tokens');
+
+        const physSlider = document.getElementById('phys-slider');
+        const digSlider = document.getElementById('dig-slider');
+        const physDisplay = document.getElementById('phys-display');
+        const digDisplay = document.getElementById('dig-display');
+        const panPhysText = document.getElementById('pan-phys-text');
+        const panDigText = document.getElementById('pan-dig-text');
+        const combinedReadout = document.getElementById('combined-readout');
+        const tiltReadout = document.getElementById('tilt-readout');
+
+        /**
+         * Renders clean stacked brass/tinted blocks inside each pan
+         * Each block represents 1.0 hour (with a half-height block for .5h)
+         */
+        function renderPanBlocks(container, hours, fillColor) {
+            container.innerHTML = '';
+            const fullBlocks = Math.floor(hours);
+            const hasHalf = (hours % 1) >= 0.5;
+            const totalItems = fullBlocks + (hasHalf ? 1 : 0);
+
+            // Stack up to 2 columns cleanly inside the pan
+            for (let i = 0; i < totalItems; i++) {
+                const isHalfBlock = hasHalf && (i === totalItems - 1);
+                const col = i % 2;
+                const row = Math.floor(i / 2);
+
+                const blockW = 28;
+                const blockH = isHalfBlock ? 4.5 : 7.5;
+                const x = -30 + col * 32;
+                const y = 76 - (row + 1) * 8.5 + (isHalfBlock ? 3 : 0);
+
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', x);
+                rect.setAttribute('y', y);
+                rect.setAttribute('width', blockW);
+                rect.setAttribute('height', blockH);
+                rect.setAttribute('rx', '1.5');
+                rect.setAttribute('fill', fillColor);
+                rect.setAttribute('stroke', '#262523');
+                rect.setAttribute('stroke-width', '1');
+                container.appendChild(rect);
+            }
+        }
+
+        /**
+         * Updates target tilt angle, text labels, sliders, and stacked pan tokens
+         */
+        function syncUI() {
+            const diff = digitalHours - physicalHours;
+            // Proportional tilt capped smoothly at ±22 degrees
+            targetAngle = Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, diff * 2.4));
+
+            physSlider.value = physicalHours;
+            digSlider.value = digitalHours;
+
+            physDisplay.textContent = `${physicalHours.toFixed(1)} hrs`;
+            digDisplay.textContent = `${digitalHours.toFixed(1)} hrs`;
+            panPhysText.textContent = `${physicalHours.toFixed(1)}h`;
+            panDigText.textContent = `${digitalHours.toFixed(1)}h`;
+
+            const total = physicalHours + digitalHours;
+            combinedReadout.textContent = `${total.toFixed(1)} hrs on one shared fulcrum`;
+
+            if (Math.abs(diff) < 0.05) {
+                tiltReadout.textContent = `Equilibrium · 0.0°`;
+                tiltReadout.className = 'text-warmBrass font-semibold uppercase tracking-wider';
+            } else if (diff > 0) {
+                tiltReadout.textContent = `Digital Heavy · +${targetAngle.toFixed(1)}°`;
+                tiltReadout.className = 'text-slateIndigo font-semibold uppercase tracking-wider';
+            } else {
+                tiltReadout.textContent = `Physical Heavy · ${targetAngle.toFixed(1)}°`;
+                tiltReadout.className = 'text-terracotta font-semibold uppercase tracking-wider';
+            }
+
+            renderPanBlocks(leftTokensGroup, physicalHours, '#E69A80');
+            renderPanBlocks(rightTokensGroup, digitalHours, '#95A4E4');
+        }
+
+        /**
+         * Spring animation loop so the beam tilts organically and hanging pans stay plumb with gravity
+         */
+        function animateScale() {
+            const stiffness = 0.085;
+            const damping = 0.78;
+
+            const force = (targetAngle - currentAngle) * stiffness;
+            angularVelocity = (angularVelocity + force) * damping;
+            currentAngle += angularVelocity;
+
+            // Rotate beam around central pivot
+            beamGroup.setAttribute('transform', `rotate(${currentAngle.toFixed(3)} ${PIVOT_X} ${PIVOT_Y})`);
+
+            // Compute exact hook endpoints so hanging pans translate without rotating (stay level with gravity)
+            const rad = (currentAngle * Math.PI) / 180;
+            const dx = ARM_LENGTH * Math.cos(rad);
+            const dy = ARM_LENGTH * Math.sin(rad);
+
+            const leftHookX = PIVOT_X - dx;
+            const leftHookY = PIVOT_Y - dy;
+            const rightHookX = PIVOT_X + dx;
+            const rightHookY = PIVOT_Y + dy;
+
+            leftPanGroup.setAttribute('transform', `translate(${leftHookX.toFixed(2)}, ${leftHookY.toFixed(2)})`);
+            rightPanGroup.setAttribute('transform', `translate(${rightHookX.toFixed(2)}, ${rightHookY.toFixed(2)})`);
+
+            requestAnimationFrame(animateScale);
+        }
+
+        function adjustHours(side, delta) {
+            if (side === 'physical') {
+                physicalHours = Math.max(0, Math.min(16, physicalHours + delta));
+            } else {
+                digitalHours = Math.max(0, Math.min(16, digitalHours + delta));
+            }
+            syncUI();
+        }
+
+        function setPreset(phys, dig) {
+            physicalHours = phys;
+            digitalHours = dig;
+            syncUI();
+        }
+
+        physSlider.addEventListener('input', (e) => {
+            physicalHours = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        digSlider.addEventListener('input', (e) => {
+            digitalHours = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        window.onload = function () {
+            syncUI();
+            animateScale();
+        };
+    </script>
+</body>
+</html>
